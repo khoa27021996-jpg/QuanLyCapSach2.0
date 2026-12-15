@@ -10,8 +10,9 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.PrintWriter;
+import java.io.Serializable;
 
-public abstract class CapSach implements IAction {
+public abstract class CapSach implements IAction, Serializable{
     private static final long serialVersionUID = 1L;
     private String mauSac;
     private String chatLieu;
@@ -20,6 +21,11 @@ public abstract class CapSach implements IAction {
     private String thuongHieu;
 
     private boolean dangMo;
+    protected void setDangMo(boolean dangMo) {
+        this.dangMo = dangMo;
+    }
+
+    
 
     public CapSach() {
         this.dangMo = false;

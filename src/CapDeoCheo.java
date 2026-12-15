@@ -1,4 +1,4 @@
-
+import java.io.Serializable;
 public class CapDeoCheo extends CapSach {
     public String kieuDay;
     public int doDaiDay;

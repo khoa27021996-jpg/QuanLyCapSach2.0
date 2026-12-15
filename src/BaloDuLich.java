@@ -1,3 +1,4 @@
+import java.io.Serializable;
 public class BaloDuLich extends CapSach {
     private String kieuQuai;
     private boolean coDaiNguc;

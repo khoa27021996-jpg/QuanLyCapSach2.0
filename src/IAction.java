@@ -1,5 +1,5 @@
 import java.io.IOException;
-import java.io.Serializable;
+
 
 public interface IAction {
     public void mo();
