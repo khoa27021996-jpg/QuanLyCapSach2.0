@@ -2,3 +2,4 @@ BALO;Đen;Polyester;28.5;4;Biti's;Quai chữ S;true;3;true;15.6
 BALO;Xanh navy;Cordura;35.0;5;The North Face;Quai trợ ngực;true;4;true;17.0
 BALO;Xám;Nylon chống nước;20.0;3;Xiaomi;Quai đệm mút;false;4;true;14.0
 CAP_CHEO;Nâu;Da PU;5.5;2;Jansport;Dây dệt;120;Nắp gập nam châm;true;Khóa cài;true
+CAP_CHEO;Đen;Da tổng hợp;7.0;2;Coolbell;Dây bản to;135;Khóa kéo;true;Khóa bấm;false

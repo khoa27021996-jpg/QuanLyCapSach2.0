@@ -57,61 +57,20 @@ public class MainFrame extends JFrame {
         chuyenPanelLoai();
     }
 
-    private String dinhDangThuocTinhRieng(CapSach item) {
-    if (item instanceof BaloDuLich b) {
-        String laptop = b.isCoNganLaptop()
-                ? "Có (" + b.getKichThuocLaptopToiDa() + "\")"
-                : "Không";
-        return String.format("Quai: %s • Đai ngực: %s • Khóa kéo: %d • Laptop: %s",
-                b.getKieuQuai(),
-                b.isCoDaiNguc() ? "Có" : "Không",
-                b.getSoKhoaKeo(),
-                laptop);
-    }
-    if (item instanceof CapDeoCheo c) {
-        return String.format("Dây: %s (%d cm) • Nắp: %s • Đệm vai: %s • Khóa: %s • Chống trộm: %s",
-                c.getKieuDay(),
-                c.getDoDaiDay(),
-                c.getKieuNapCap(),
-                c.isCoDemVai() ? "Có" : "Không",
-                c.getLoaiKhoaNap(),
-                c.isCoNganChongTrom() ? "Có" : "Không");
-    }
-    return "";
-}
-
-// private void capNhatBang() {
-//     tableModel.setRowCount(0);
-//     List<CapSach> ds = ql.getDanhSach();
-//     for (int i = 0; i < ds.size(); i++) {
-//         CapSach item = ds.get(i);
-//         tableModel.addRow(new Object[]{
-//             i,
-//             item.getClass().getSimpleName(),
-//             item.getThuongHieu(),
-//             item.getMauSac(),
-//             item.getChatLieu(),
-//             item.kiemTraDungTich(),
-//             item.getSoNgan(),
-//             dinhDangThuocTinhRieng(item)
-//         });
-//     }
-// }
 
     private void initFormPanel() {
         JPanel pnlTop = new JPanel(new BorderLayout(12, 6));
         pnlTop.setBackground(BG_CARD);
         pnlTop.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER_COLOR),
-                BorderFactory.createTitledBorder("Thông tin Cặp Sách")
-        ));
+                BorderFactory.createTitledBorder("Thông tin Cặp Sách")));
 
         // Phần thuộc tính chung (bên trái)
         JPanel pnlChung = new JPanel(new GridLayout(6, 2, 8, 8));
         pnlChung.setBackground(BG_CARD);
         pnlChung.setBorder(new EmptyBorder(6, 8, 6, 8));
 
-        cbLoai = new JComboBox<>(new String[]{"BaloDuLich", "CapDeoCheo"});
+        cbLoai = new JComboBox<>(new String[] { "BaloDuLich", "CapDeoCheo" });
         cbLoai.setBackground(Color.WHITE);
         txtThuongHieu = new JTextField();
         txtMauSac = new JTextField();
@@ -202,16 +161,14 @@ public class MainFrame extends JFrame {
         pnlCenter.setBackground(BG_CARD);
         pnlCenter.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(BORDER_COLOR),
-                BorderFactory.createTitledBorder("Danh sách Cặp Sách")
-        ));
+                BorderFactory.createTitledBorder("Danh sách Cặp Sách")));
 
         // Thanh nút đặt ngay trên bảng danh sách (CRUD bên trái, Lưu/Mở tệp bên phải)
         JPanel pnlToolbar = new JPanel(new BorderLayout(10, 0));
         pnlToolbar.setBackground(new Color(238, 242, 247));
         pnlToolbar.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR),
-                new EmptyBorder(6, 8, 6, 8)
-        ));
+                new EmptyBorder(6, 8, 6, 8)));
 
         JPanel pnlCrudBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         pnlCrudBar.setOpaque(false);
@@ -251,7 +208,9 @@ public class MainFrame extends JFrame {
 
         // Bảng hiển thị
         String[] columns = {
-            "STT", "Loại", "Thương hiệu", "Màu sắc", "Chất liệu", "Dung tích", "Số ngăn", "Thuộc tính riêng"
+                "STT", "Loại", "Thương hiệu", "Màu sắc", "Chất liệu", "Dung tích", "Số ngăn",
+                "Kiểu quai", "Đai ngực", "Số khóa kéo", "Ngăn laptop", "Laptop tối đa",
+                "Kiểu dây", "Độ dài dây (cm)", "Kiểu nắp cặp", "Đệm vai", "Loại khóa nắp", "Chống trộm"
         };
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
@@ -260,22 +219,56 @@ public class MainFrame extends JFrame {
             }
         };
         table = new JTable(tableModel);
-        table.setRowHeight(24);
+        table.setRowHeight(26);
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF); // Bật cuộn ngang để đọc đủ cột
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setSelectionBackground(new Color(219, 234, 254));
         table.setSelectionForeground(Color.BLACK);
         table.getTableHeader().setBackground(new Color(226, 232, 240));
         table.getTableHeader().setReorderingAllowed(false);
-        table.getColumnModel().getColumn(7).setPreferredWidth(540);
 
-        table.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                int row = table.getSelectedRow();
-                if (row >= 0 && row < ql.getDanhSach().size()) {
-                    doDuLieuLenForm(ql.getDanhSach().get(row));
+        // Đặt độ rộng từng cột cho cân đối
+        int[] widths = { 50, 95, 110, 85, 110, 75, 65, 110, 80, 90, 90, 95, 100, 110, 115, 75, 100, 90 };
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+
+        // Renderer: căn giữa cột số/boolean và tô xám nhạt các ô "—"
+        javax.swing.table.DefaultTableCellRenderer cellRenderer = new javax.swing.table.DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable tbl, Object value,
+                    boolean isSelected, boolean hasFocus, int row, int column) {
+                Component c = super.getTableCellRendererComponent(tbl, value, isSelected, hasFocus, row, column);
+                String text = value == null ? "" : value.toString();
+
+                // Căn giữa cho STT, Dung tích, Số ngăn, và các cột boolean/số riêng
+                boolean isCenter = (column == 0 || column == 5 || column == 6
+                        || column == 8 || column == 9 || column == 10 || column == 11
+                        || column == 13 || column == 15 || column == 17);
+                setHorizontalAlignment(isCenter ? SwingConstants.CENTER : SwingConstants.LEFT);
+
+                if (!isSelected) {
+                    if ("—".equals(text)) {
+                        c.setBackground(new Color(248, 250, 252));
+                        c.setForeground(new Color(148, 163, 184));
+                    } else {
+                        String loai = String.valueOf(tbl.getValueAt(row, 1));
+                        if ("BaloDuLich".equals(loai)) {
+                            c.setBackground(new Color(239, 246, 255));
+                        } else if ("CapDeoCheo".equals(loai)) {
+                            c.setBackground(new Color(254, 252, 232));
+                        } else {
+                            c.setBackground(Color.WHITE);
+                        }
+                        c.setForeground(new Color(30, 41, 59));
+                    }
                 }
+                return c;
             }
-        });
+        };
+        for (int i = 0; i < columns.length; i++) {
+            table.getColumnModel().getColumn(i).setCellRenderer(cellRenderer);
+        }
 
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.getViewport().setBackground(Color.WHITE);
@@ -422,43 +415,42 @@ private void capNhatBang() {
     List<CapSach> ds = ql.getDanhSach();
     for (int i = 0; i < ds.size(); i++) {
         CapSach item = ds.get(i);
-        tableModel.addRow(new Object[]{
-            i,
-            item.getClass().getSimpleName(),
-            item.getThuongHieu(),
-            item.getMauSac(),
-            item.getChatLieu(),
-            item.kiemTraDungTich(),
-            item.getSoNgan(),
-            dinhDangThuocTinhRieng(item)
-        });
-    }
-}
-
-    private void doDuLieuLenForm(CapSach item) {
-        txtThuongHieu.setText(item.getThuongHieu());
-        txtMauSac.setText(item.getMauSac());
-        txtChatLieu.setText(item.getChatLieu());
-        txtDungTich.setText(String.valueOf(item.kiemTraDungTich()));
-        txtSoNgan.setText(String.valueOf(item.getSoNgan()));
-
         if (item instanceof BaloDuLich b) {
-            cbLoai.setSelectedItem("BaloDuLich");
-            txtKieuQuai.setText(b.getKieuQuai());
-            chkDaiNguc.setSelected(b.isCoDaiNguc());
-            txtSoKhoaKeo.setText(String.valueOf(b.getSoKhoaKeo()));
-            chkNganLaptop.setSelected(b.isCoNganLaptop());
-            txtMaxLaptop.setText(String.valueOf(b.getKichThuocLaptopToiDa()));
+            tableModel.addRow(new Object[]{
+                i + 1,
+                "BaloDuLich",
+                b.getThuongHieu(),
+                b.getMauSac(),
+                b.getChatLieu(),
+                b.kiemTraDungTich(),
+                b.getSoNgan(),
+                b.getKieuQuai(),
+                b.isCoDaiNguc() ? "Có" : "Không",
+                b.getSoKhoaKeo(),
+                b.isCoNganLaptop() ? "Có" : "Không",
+                b.isCoNganLaptop() ? b.getKichThuocLaptopToiDa() + "\"" : "—",
+                "—", "—", "—", "—", "—", "—"
+            });
         } else if (item instanceof CapDeoCheo c) {
-            cbLoai.setSelectedItem("CapDeoCheo");
-            txtKieuDay.setText(c.getKieuDay());
-            txtDoDaiDay.setText(String.valueOf(c.getDoDaiDay()));
-            txtKieuNapCap.setText(c.getKieuNapCap());
-            chkDemVai.setSelected(c.isCoDemVai());
-            txtLoaiKhoaNap.setText(c.getLoaiKhoaNap());
-            chkChongTrom.setSelected(c.isCoNganChongTrom());
+            tableModel.addRow(new Object[]{
+                i + 1,
+                "CapDeoCheo",
+                c.getThuongHieu(),
+                c.getMauSac(),
+                c.getChatLieu(),
+                c.kiemTraDungTich(),
+                c.getSoNgan(),
+                "—", "—", "—", "—", "—",
+                c.getKieuDay(),
+                c.getDoDaiDay(),
+                c.getKieuNapCap(),
+                c.isCoDemVai() ? "Có" : "Không",
+                c.getLoaiKhoaNap(),
+                c.isCoNganChongTrom() ? "Có" : "Không"
+            });
         }
     }
+}
 
     private void xoaTrangForm() {
         txtThuongHieu.setText("");
@@ -523,8 +515,6 @@ private void capNhatBang() {
             throw new IllegalArgumentException(tenTruong + " phải là số thực hợp lệ.");
         }
     }
-
-    
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new MainFrame().setVisible(true));
