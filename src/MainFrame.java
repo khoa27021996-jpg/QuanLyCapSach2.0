@@ -40,8 +40,8 @@ public class MainFrame extends JFrame {
     private static final Color BTN_FILE = new Color(15, 118, 110);
 
     public MainFrame() {
-        setTitle("Quản Lý Cặp Sách");
-        setSize(1120, 680);
+        setTitle("Quản Lý Cặp Sách - Giao Diện Swing");
+        setSize(1120, 650);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
@@ -50,11 +50,13 @@ public class MainFrame extends JFrame {
         root.setBorder(new EmptyBorder(10, 10, 10, 10));
         setContentPane(root);
 
-        initFormPanel();   // Gồm form nhập + nút Thêm/Sửa/Xóa/Làm mới form ở đáy panel
-        initCenterPanel(); // Gồm JTable + nút Lưu/Mở tệp ở đáy bảng
+        initFormPanel();
+        initCenterPanel(); // Gồm toàn bộ nút CRUD + Lưu/Mở tệp ở trên bảng + JTable ở dưới
 
+        // Cập nhật panel thuộc tính riêng theo lựa chọn ban đầu
         chuyenPanelLoai();
     }
+
 
     private void initFormPanel() {
         JPanel pnlTop = new JPanel(new BorderLayout(12, 6));
@@ -68,7 +70,7 @@ public class MainFrame extends JFrame {
         pnlChung.setBackground(BG_CARD);
         pnlChung.setBorder(new EmptyBorder(6, 8, 6, 8));
 
-        cbLoai = new JComboBox<>(new String[]{"BaloDuLich", "CapDeoCheo"});
+        cbLoai = new JComboBox<>(new String[] { "BaloDuLich", "CapDeoCheo" });
         cbLoai.setBackground(Color.WHITE);
         txtThuongHieu = new JTextField();
         txtMauSac = new JTextField();
@@ -147,10 +149,29 @@ public class MainFrame extends JFrame {
 
         cbLoai.addActionListener(e -> chuyenPanelLoai());
 
-        // Thanh nút CRUD nằm dưới cùng panel Thông tin Cặp Sách
-        JPanel pnlCrudBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 6));
-        pnlCrudBar.setBackground(new Color(238, 242, 247));
-        pnlCrudBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDER_COLOR));
+        pnlTop.add(pnlChung, BorderLayout.CENTER);
+        pnlTop.add(pnlThuocTinhRieng, BorderLayout.EAST);
+        pnlThuocTinhRieng.setPreferredSize(new Dimension(440, 195));
+
+        add(pnlTop, BorderLayout.NORTH);
+    }
+
+    private void initCenterPanel() {
+        JPanel pnlCenter = new JPanel(new BorderLayout(0, 8));
+        pnlCenter.setBackground(BG_CARD);
+        pnlCenter.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER_COLOR),
+                BorderFactory.createTitledBorder("Danh sách Cặp Sách")));
+
+        // Thanh nút đặt ngay trên bảng danh sách (CRUD bên trái, Lưu/Mở tệp bên phải)
+        JPanel pnlToolbar = new JPanel(new BorderLayout(10, 0));
+        pnlToolbar.setBackground(new Color(238, 242, 247));
+        pnlToolbar.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER_COLOR),
+                new EmptyBorder(6, 8, 6, 8)));
+
+        JPanel pnlCrudBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        pnlCrudBar.setOpaque(false);
 
         JButton btnThem = taoNutMau("Thêm", BTN_ADD);
         JButton btnSua = taoNutMau("Sửa", BTN_EDIT);
@@ -167,20 +188,23 @@ public class MainFrame extends JFrame {
         pnlCrudBar.add(btnXoa);
         pnlCrudBar.add(btnLamMoi);
 
-        pnlTop.add(pnlChung, BorderLayout.CENTER);
-        pnlTop.add(pnlThuocTinhRieng, BorderLayout.EAST);
-        pnlThuocTinhRieng.setPreferredSize(new Dimension(440, 195));
-        pnlTop.add(pnlCrudBar, BorderLayout.SOUTH);
+        JPanel pnlFileBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        pnlFileBar.setOpaque(false);
 
-        add(pnlTop, BorderLayout.NORTH);
-    }
+        JButton btnLuuDat = taoNutMau("Lưu file(.dat)", BTN_FILE);
+        JButton btnLuuTxt = taoNutMau("Lưu file(.txt)", BTN_FILE);
+        JButton btnMoFile = taoNutMau("Mở tệp", BTN_NEUTRAL);
 
-    private void initCenterPanel() {
-        JPanel pnlCenter = new JPanel(new BorderLayout(0, 8));
-        pnlCenter.setBackground(BG_CARD);
-        pnlCenter.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER_COLOR),
-                BorderFactory.createTitledBorder("Danh sách Cặp Sách")));
+        btnLuuDat.addActionListener(e -> xuLyLuuFile(true));
+        btnLuuTxt.addActionListener(e -> xuLyLuuFile(false));
+        btnMoFile.addActionListener(e -> xuLyMoFile());
+
+        pnlFileBar.add(btnLuuDat);
+        pnlFileBar.add(btnLuuTxt);
+        pnlFileBar.add(btnMoFile);
+
+        pnlToolbar.add(pnlCrudBar, BorderLayout.WEST);
+        pnlToolbar.add(pnlFileBar, BorderLayout.EAST);
 
         // Bảng hiển thị
         String[] columns = {
@@ -196,18 +220,20 @@ public class MainFrame extends JFrame {
         };
         table = new JTable(tableModel);
         table.setRowHeight(26);
-        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF); // Bật cuộn ngang để đọc đủ cột
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setSelectionBackground(new Color(219, 234, 254));
         table.setSelectionForeground(Color.BLACK);
         table.getTableHeader().setBackground(new Color(226, 232, 240));
         table.getTableHeader().setReorderingAllowed(false);
 
-        int[] widths = {50, 95, 110, 85, 110, 75, 65, 110, 80, 90, 90, 95, 100, 110, 115, 75, 100, 90};
+        // Đặt độ rộng từng cột cho cân đối
+        int[] widths = { 50, 95, 110, 85, 110, 75, 65, 110, 80, 90, 90, 95, 100, 110, 115, 75, 100, 90 };
         for (int i = 0; i < widths.length; i++) {
             table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
         }
 
+        // Renderer: căn giữa cột số/boolean và tô xám nhạt các ô "—"
         javax.swing.table.DefaultTableCellRenderer cellRenderer = new javax.swing.table.DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable tbl, Object value,
@@ -215,6 +241,7 @@ public class MainFrame extends JFrame {
                 Component c = super.getTableCellRendererComponent(tbl, value, isSelected, hasFocus, row, column);
                 String text = value == null ? "" : value.toString();
 
+                // Căn giữa cho STT, Dung tích, Số ngăn, và các cột boolean/số riêng
                 boolean isCenter = (column == 0 || column == 5 || column == 6
                         || column == 8 || column == 9 || column == 10 || column == 11
                         || column == 13 || column == 15 || column == 17);
@@ -243,37 +270,11 @@ public class MainFrame extends JFrame {
             table.getColumnModel().getColumn(i).setCellRenderer(cellRenderer);
         }
 
-        table.getSelectionModel().addListSelectionListener(e -> {
-            if (!e.getValueIsAdjusting()) {
-                int row = table.getSelectedRow();
-                if (row >= 0 && row < ql.getDanhSach().size()) {
-                    doDuLieuLenForm(ql.getDanhSach().get(row));
-                }
-            }
-        });
-
         JScrollPane scrollPane = new JScrollPane(table);
         scrollPane.getViewport().setBackground(Color.WHITE);
 
-        // Thanh nút Lưu / Mở tệp nằm dưới cùng bảng danh sách
-        JPanel pnlFileBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 6));
-        pnlFileBar.setBackground(new Color(238, 242, 247));
-        pnlFileBar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, BORDER_COLOR));
-
-        JButton btnLuuDat = taoNutMau("Lưu file(.dat)", BTN_FILE);
-        JButton btnLuuTxt = taoNutMau("Lưu file(.txt)", BTN_FILE);
-        JButton btnMoFile = taoNutMau("Mở tệp", BTN_NEUTRAL);
-
-        btnLuuDat.addActionListener(e -> xuLyLuuFile(true));
-        btnLuuTxt.addActionListener(e -> xuLyLuuFile(false));
-        btnMoFile.addActionListener(e -> xuLyMoFile());
-
-        pnlFileBar.add(btnLuuDat);
-        pnlFileBar.add(btnLuuTxt);
-        pnlFileBar.add(btnMoFile);
-
+        pnlCenter.add(pnlToolbar, BorderLayout.NORTH);
         pnlCenter.add(scrollPane, BorderLayout.CENTER);
-        pnlCenter.add(pnlFileBar, BorderLayout.SOUTH);
 
         add(pnlCenter, BorderLayout.CENTER);
     }
@@ -286,7 +287,7 @@ public class MainFrame extends JFrame {
         btn.setOpaque(true);
         btn.setBorderPainted(false);
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setPreferredSize(new Dimension(120, 32));
+        btn.setPreferredSize(new Dimension(115, 32));
         return btn;
     }
 
@@ -333,7 +334,7 @@ public class MainFrame extends JFrame {
             ql.themDS(item);
             capNhatBang();
             xoaTrangForm();
-            JOptionPane.showMessageDialog(this, "Thêm thành công!", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Thêm thành công!");
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Lỗi nhập liệu", JOptionPane.ERROR_MESSAGE);
         }
@@ -342,63 +343,34 @@ public class MainFrame extends JFrame {
     private void xuLySua() {
         int row = table.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Vui lòng chọn 1 dòng trên bảng để sửa.","Thông báo", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn 1 dòng trên bảng để sửa.");
             return;
         }
         try {
             CapSach item = layDoiTuongTuForm();
             ql.suaDS(row, item);
             capNhatBang();
-            JOptionPane.showMessageDialog(this, "Cập nhật thành công!", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Cập nhật thành công!");
         } catch (IllegalArgumentException | IndexOutOfBoundsException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Lỗi cập nhật", JOptionPane.ERROR_MESSAGE);
         }
     }
 
-    // private void xuLyXoa() {
-    //     int row = table.getSelectedRow();
-    //     if (row < 0) {
-    //         JOptionPane.showMessageDialog(this, "Vui lòng chọn 1 dòng trên bảng để xóa.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-    //         return;
-    //     }
-    //     int confirm = JOptionPane.showConfirmDialog(this,
-    //             "Bạn có chắc muốn xóa dòng " + (row + 1) + "?", "Xác nhận xóa",
-    //             JOptionPane.YES_NO_OPTION);
-    //     if (confirm == JOptionPane.YES_OPTION) {
-    //         ql.xoaDS(row);
-    //         capNhatBang();
-    //         xoaTrangForm();
-    //     }
-    // }
-
     private void xuLyXoa() {
-    int row = table.getSelectedRow();
-    if (row < 0) {
-        JOptionPane.showMessageDialog(this, "Vui lòng chọn 1 dòng trên bảng để xóa.",
-                "Thông báo", JOptionPane.WARNING_MESSAGE);
-        return;
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "Vui lòng chọn 1 dòng trên bảng để xóa.");
+            return;
+        }
+        int confirm = JOptionPane.showConfirmDialog(this,
+                "Bạn có chắc muốn xóa dòng " + row + "?", "Xác nhận xóa",
+                JOptionPane.YES_NO_OPTION);
+        if (confirm == JOptionPane.YES_OPTION) {
+            ql.xoaDS(row);
+            capNhatBang();
+            xoaTrangForm();
+        }
     }
-
-    Object[] options = {"Xóa", "Hủy"};
-    int confirm = JOptionPane.showOptionDialog(
-            this,
-            "Bạn có chắc muốn xóa dòng " + (row + 1) + "?",
-            "Xác nhận xóa",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.QUESTION_MESSAGE,
-            null,
-            options,
-            options[1] // Mặc định chọn "Hủy" để tránh bấm nhầm
-    );
-
-    if (confirm == 0) { // 0 tương ứng với "Xóa"
-        ql.xoaDS(row);
-        capNhatBang();
-        xoaTrangForm();
-        JOptionPane.showMessageDialog(this, "Đã xóa dòng " + (row + 1) + ".",
-                "Thông báo", JOptionPane.INFORMATION_MESSAGE);
-    }
-}
 
     private void xuLyLuuFile(boolean nhiPhan) {
         JFileChooser chooser = new JFileChooser();
@@ -415,7 +387,7 @@ public class MainFrame extends JFrame {
                 } else {
                     ql.ghiDSVanBan(path);
                 }
-                JOptionPane.showMessageDialog(this, "Đã lưu tệp:\n" + path, "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Đã lưu tệp:\n" + path);
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, "Lỗi ghi tệp: " + ex.getMessage(),
                         "Lỗi I/O", JOptionPane.ERROR_MESSAGE);
@@ -430,7 +402,7 @@ public class MainFrame extends JFrame {
             try {
                 ql.taiDS(path);
                 capNhatBang();
-                JOptionPane.showMessageDialog(this, "Tải thành công " + ql.getDanhSach().size() + " phần tử.", "Thông báo", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Tải thành công " + ql.getDanhSach().size() + " phần tử.");
             } catch (IOException | ClassNotFoundException | IllegalArgumentException ex) {
                 JOptionPane.showMessageDialog(this, "Lỗi mở tệp: " + ex.getMessage(),
                         "Lỗi đọc tệp", JOptionPane.ERROR_MESSAGE);
@@ -438,72 +410,47 @@ public class MainFrame extends JFrame {
         }
     }
 
-    private void capNhatBang() {
-        tableModel.setRowCount(0);
-        List<CapSach> ds = ql.getDanhSach();
-        for (int i = 0; i < ds.size(); i++) {
-            CapSach item = ds.get(i);
-            if (item instanceof BaloDuLich b) {
-                tableModel.addRow(new Object[]{
-                    i + 1,
-                    "BaloDuLich",
-                    b.getThuongHieu(),
-                    b.getMauSac(),
-                    b.getChatLieu(),
-                    b.kiemTraDungTich(),
-                    b.getSoNgan(),
-                    b.getKieuQuai(),
-                    b.isCoDaiNguc() ? "Có" : "Không",
-                    b.getSoKhoaKeo(),
-                    b.isCoNganLaptop() ? "Có" : "Không",
-                    b.isCoNganLaptop() ? b.getKichThuocLaptopToiDa() + "\"" : "—",
-                    "—", "—", "—", "—", "—", "—"
-                });
-            } else if (item instanceof CapDeoCheo c) {
-                tableModel.addRow(new Object[]{
-                    i + 1,
-                    "CapDeoCheo",
-                    c.getThuongHieu(),
-                    c.getMauSac(),
-                    c.getChatLieu(),
-                    c.kiemTraDungTich(),
-                    c.getSoNgan(),
-                    "—", "—", "—", "—", "—",
-                    c.getKieuDay(),
-                    c.getDoDaiDay(),
-                    c.getKieuNapCap(),
-                    c.isCoDemVai() ? "Có" : "Không",
-                    c.getLoaiKhoaNap(),
-                    c.isCoNganChongTrom() ? "Có" : "Không"
-                });
-            }
-        }
-    }
-
-    private void doDuLieuLenForm(CapSach item) {
-        txtThuongHieu.setText(item.getThuongHieu());
-        txtMauSac.setText(item.getMauSac());
-        txtChatLieu.setText(item.getChatLieu());
-        txtDungTich.setText(String.valueOf(item.kiemTraDungTich()));
-        txtSoNgan.setText(String.valueOf(item.getSoNgan()));
-
+private void capNhatBang() {
+    tableModel.setRowCount(0);
+    List<CapSach> ds = ql.getDanhSach();
+    for (int i = 0; i < ds.size(); i++) {
+        CapSach item = ds.get(i);
         if (item instanceof BaloDuLich b) {
-            cbLoai.setSelectedItem("BaloDuLich");
-            txtKieuQuai.setText(b.getKieuQuai());
-            chkDaiNguc.setSelected(b.isCoDaiNguc());
-            txtSoKhoaKeo.setText(String.valueOf(b.getSoKhoaKeo()));
-            chkNganLaptop.setSelected(b.isCoNganLaptop());
-            txtMaxLaptop.setText(String.valueOf(b.getKichThuocLaptopToiDa()));
+            tableModel.addRow(new Object[]{
+                i + 1,
+                "BaloDuLich",
+                b.getThuongHieu(),
+                b.getMauSac(),
+                b.getChatLieu(),
+                b.kiemTraDungTich(),
+                b.getSoNgan(),
+                b.getKieuQuai(),
+                b.isCoDaiNguc() ? "Có" : "Không",
+                b.getSoKhoaKeo(),
+                b.isCoNganLaptop() ? "Có" : "Không",
+                b.isCoNganLaptop() ? b.getKichThuocLaptopToiDa() + "\"" : "—",
+                "—", "—", "—", "—", "—", "—"
+            });
         } else if (item instanceof CapDeoCheo c) {
-            cbLoai.setSelectedItem("CapDeoCheo");
-            txtKieuDay.setText(c.getKieuDay());
-            txtDoDaiDay.setText(String.valueOf(c.getDoDaiDay()));
-            txtKieuNapCap.setText(c.getKieuNapCap());
-            chkDemVai.setSelected(c.isCoDemVai());
-            txtLoaiKhoaNap.setText(c.getLoaiKhoaNap());
-            chkChongTrom.setSelected(c.isCoNganChongTrom());
+            tableModel.addRow(new Object[]{
+                i + 1,
+                "CapDeoCheo",
+                c.getThuongHieu(),
+                c.getMauSac(),
+                c.getChatLieu(),
+                c.kiemTraDungTich(),
+                c.getSoNgan(),
+                "—", "—", "—", "—", "—",
+                c.getKieuDay(),
+                c.getDoDaiDay(),
+                c.getKieuNapCap(),
+                c.isCoDemVai() ? "Có" : "Không",
+                c.getLoaiKhoaNap(),
+                c.isCoNganChongTrom() ? "Có" : "Không"
+            });
         }
     }
+}
 
     private void xoaTrangForm() {
         txtThuongHieu.setText("");
@@ -572,4 +519,5 @@ public class MainFrame extends JFrame {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> new MainFrame().setVisible(true));
     }
+
 }

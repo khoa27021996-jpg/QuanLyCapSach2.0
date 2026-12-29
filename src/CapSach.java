@@ -19,6 +19,15 @@ public abstract class CapSach implements IAction, Serializable{
     private double dungTich;
     private int soNgan;
     private String thuongHieu;
+    private Integer id;
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
 
     private boolean dangMo;
     protected void setDangMo(boolean dangMo) {

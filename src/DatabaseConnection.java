@@ -8,7 +8,7 @@ public class DatabaseConnection {
             "jdbc:mysql://localhost:3307/quanlycapsach"
             + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=utf8";
     private static final String USER = "root";
-    private static final String PASSWORD = "your_password";
+    private static final String PASSWORD = "@Sunflower2006";
 
     static {
         try {
